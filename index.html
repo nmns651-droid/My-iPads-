@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#d8d8d4">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="日和 mini">
+<title>日和 mini｜智慧資訊看板</title>
+<style>
+:root{--ink:#263039;--muted:#68737a;--glass:rgba(248,249,249,.78);--line:rgba(55,67,73,.13);--shadow:0 8px 30px rgba(28,42,49,.10)}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC",sans-serif;color:var(--ink)}
+body{background:#c8d0cd;overflow-x:hidden}
+.wall{position:fixed;inset:0;z-index:-2;background:linear-gradient(180deg,#e8cbb1 0%,#c9c9bf 32%,#9eaaa7 58%,#526a6d 100%);overflow:hidden}
+.sun{position:absolute;width:clamp(80px,12vw,170px);height:clamp(80px,12vw,170px);border-radius:50%;background:rgba(223,139,77,.78);top:5%;left:60%;box-shadow:0 0 55px rgba(228,159,100,.25)}
+.mountain{position:absolute;left:-5%;right:-5%;bottom:35%;height:50%;background:linear-gradient(145deg,transparent 0 17%,#697c7c 17.2% 22%,transparent 22.2%),linear-gradient(25deg,transparent 0 26%,#536b70 26.2% 32%,transparent 32.2%),linear-gradient(155deg,transparent 0 35%,#87928c 35.2% 43%,transparent 43.2%);opacity:.72;filter:blur(1px)}
+.hill{position:absolute;left:-5%;right:-5%;bottom:20%;height:38%;background:linear-gradient(165deg,transparent 0 17%,#405d5c 17.2% 37%,transparent 37.2%),linear-gradient(15deg,transparent 0 32%,#526b67 32.2% 52%,transparent 52.2%);opacity:.9}
+.water{position:absolute;left:0;right:0;bottom:0;height:24%;background:linear-gradient(180deg,rgba(190,194,184,.7),rgba(67,99,102,.7));border-top:2px solid rgba(238,224,202,.6)}
+.water:after{content:"";position:absolute;top:22%;left:42%;width:32%;height:2px;background:rgba(247,208,158,.75);box-shadow:0 14px 22px 2px rgba(244,181,118,.3)}
+.wrap{width:min(1500px,100%);min-height:100vh;margin:auto;padding:clamp(10px,1.7vw,24px);display:flex;flex-direction:column;gap:12px}
+.hero{min-height:220px;border-radius:22px;padding:clamp(16px,2.2vw,30px);background:linear-gradient(90deg,rgba(246,243,236,.84),rgba(244,239,229,.38));box-shadow:var(--shadow);position:relative;overflow:hidden}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:clamp(15px,1.5vw,20px)}
+.brand small{font-size:12px;border:1px solid #7a8583;border-radius:7px;padding:2px 7px}
+.topactions{position:absolute;right:20px;top:18px;display:flex;gap:8px}
+button,.action{border:0;background:rgba(255,255,255,.55);color:var(--ink);border-radius:50px;padding:9px 13px;font:inherit;cursor:pointer}
+.clockrow{display:flex;align-items:baseline;gap:12px;margin-top:13px}
+.clock{font-size:clamp(54px,8vw,94px);line-height:1;font-weight:300;letter-spacing:-4px;font-variant-numeric:tabular-nums}
+.seconds{font-size:clamp(16px,2vw,25px);color:#47545a}
+.date{font-size:clamp(16px,2vw,23px);font-weight:600;margin-top:8px}
+.lunar{font-size:13px;color:#5d686a;margin-top:4px}
+.grid{display:grid;grid-template-columns:1.35fr .9fr;gap:12px;flex:1}
+.left,.right{display:flex;flex-direction:column;gap:12px;min-width:0}
+.card{background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.55);border-radius:19px;padding:clamp(13px,1.5vw,20px);box-shadow:var(--shadow);min-width:0}
+.cardhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;font-weight:700;font-size:clamp(15px,1.4vw,19px)}
+.sub{font-size:11px;color:var(--muted);font-weight:400}
+table{width:100%;border-collapse:collapse;font-size:clamp(11px,1.1vw,14px)}
+th{text-align:right;color:#657078;font-weight:500;padding:6px 5px;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+td{text-align:right;padding:8px 5px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+td:first-child b{display:block;font-size:1.02em}td:first-child small{color:var(--muted);font-size:.8em}
+.up{color:#b54e49}.down{color:#287b73}.neutral{color:#68737a}
+.weatherline{display:flex;align-items:center;gap:18px}
+.weathericon{font-size:clamp(40px,5vw,58px)}
+.temp{font-size:clamp(42px,5.5vw,65px);font-weight:300}
+.weatherdesc{font-size:15px;font-weight:600}
+.metrics{display:flex;gap:14px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:12px;margin-top:12px;font-size:12px;color:#536068}
+.cityrow{display:flex;align-items:center;gap:8px}
+select,input{font:inherit;border:1px solid var(--line);background:rgba(255,255,255,.7);border-radius:8px;padding:6px;color:var(--ink)}
+.calhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.monthtitle{font-weight:700}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center;font-size:12px}
+.cal div{padding:7px 1px;border-radius:8px}.weekday{color:#788186;font-size:11px}.today{background:#31464a;color:white}.has-event{box-shadow:inset 0 -3px #d38b54}
+.eventline{font-size:12px;padding:7px 0;border-top:1px solid var(--line);display:flex;gap:8px}
+.news{display:flex;flex-direction:column;gap:8px}.newsitem{font-size:13px;line-height:1.45;border-bottom:1px solid var(--line);padding:4px 0 8px}.newsitem small{display:block;color:var(--muted);font-size:10px;margin-top:3px}
+.ticker{background:rgba(247,248,247,.78);border-radius:14px;padding:10px 15px;display:flex;gap:14px;align-items:center;overflow:hidden;font-size:12px}
+.ticker strong{white-space:nowrap}.tickertext{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.foot{font-size:10px;color:#33434a;text-align:right;text-shadow:0 1px 2px #fff8}
+.modalback{position:fixed;inset:0;background:#15232988;display:none;align-items:center;justify-content:center;padding:20px;z-index:10}.modal{background:#f5f6f4;border-radius:18px;padding:20px;width:min(420px,100%);box-shadow:var(--shadow)}.modal h3{margin:0 0 14px}.modal label{display:block;font-size:13px;margin:10px 0 4px}.modal input{width:100%;padding:10px}.modal .buttons{display:flex;justify-content:flex-end;gap:8px;margin-top:15px}.primary{background:#344b50;color:white;border-radius:9px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}.hero{min-height:190px}.right{display:grid;grid-template-columns:1fr 1fr}.right .news{grid-column:1/-1}.wrap{padding:9px}.clock{letter-spacing:-2px}}
+@media(max-width:480px){.right{display:flex}.topactions{right:10px;top:10px}.topactions button{padding:7px 9px}.hero{padding-top:48px}.clock{font-size:56px}}
+</style>
+</head>
+<body>
+<div class="wall"><div class="sun"></div><div class="mountain"></div><div class="hill"></div><div class="water"></div></div>
+<main class="wrap">
+<header class="hero">
+  <div class="brand">♨ 日和 <small>mini</small><span>智慧資訊中心</span></div>
+  <div class="topactions"><button id="refresh" title="重新整理">⟳</button><button id="night" title="切換夜間模式">☾</button><button id="settings" title="設定">⚙</button></div>
+  <div class="clockrow"><div class="clock" id="clock">--:--</div><div class="seconds" id="seconds">--</div></div>
+  <div class="date" id="date">日期載入中</div><div class="lunar" id="lunar">農曆日期載入中</div>
+</header>
+<section class="grid">
+  <div class="left">
+    <article class="card">
+      <div class="cardhead"><span>⌁ 市場行情</span><span class="sub" id="marketstamp">行情資料載入中</span></div>
+      <table><thead><tr><th>名稱</th><th>成交價</th><th>漲跌</th><th>漲跌幅</th></tr></thead>
+      <tbody id="markets">
+        <tr><td><b>加權指數</b><small>TAIEX</small></td><td>--</td><td>--</td><td>待接資料</td></tr>
+        <tr><td><b>台積電</b><small>2330</small></td><td>--</td><td>--</td><td>待接資料</td></tr>
+        <tr><td><b>鴻海</b><small>2317</small></td><td>--</td><td>--</td><td>待接資料</td></tr>
+        <tr><td><b>NASDAQ</b><small>IXIC</small></td><td>--</td><td>--</td><td>待接資料</td></tr>
+        <tr><td><b>S&amp;P 500</b><small>SPX</small></td><td>--</td><td>--</td><td>待接資料</td></tr>
+      </tbody></table>
+      <div class="sub" style="margin-top:8px">行情供應商尚未設定；不顯示未經驗證的報價。</div>
+    </article>
+    <article class="card">
+      <div class="cardhead"><span>▤ 即時新聞</span><span class="sub" id="newsstamp">新聞來源待設定</span></div>
+      <div class="news" id="news">
+        <div class="newsitem">財經新聞來源尚未連接<small>設定 RSS / 新聞 API 後顯示最新消息</small></div>
+        <div class="newsitem">國際新聞來源尚未連接<small>可加入您偏好的新聞來源</small></div>
+        <div class="newsitem">生活新聞來源尚未連接<small>新聞會顯示來源及發布時間</small></div>
+      </div>
+    </article>
+  </div>
+  <div class="right">
+    <article class="card">
+      <div class="cardhead"><span>⌖ 天氣與空氣品質</span><span class="sub" id="weatherstamp">等待更新</span></div>
+      <div class="cityrow"><select id="city"><option value="24.1477,120.6736">台中市</option><option value="25.0330,121.5654">台北市</option><option value="25.0120,121.4657">新北市</option><option value="22.6273,120.3014">高雄市</option><option value="24.9936,121.3010">桃園市</option><option value="23.4801,120.4491">嘉義市</option><option value="22.9999,120.2269">台南市</option></select><button id="locate" style="padding:5px 9px">定位</button></div>
+      <div class="weatherline"><div class="weathericon" id="weathericon">🌦️</div><div><div class="temp" id="temp">--°</div><div class="weatherdesc" id="weatherdesc">等待天氣資料</div></div></div>
+      <div class="metrics"><span>☂ 降雨 <b id="rain">--</b></span><span>💧 濕度 <b id="humidity">--</b></span><span>◉ AQI <b id="aqi">--</b></span><span>PM2.5 <b id="pm25">--</b></span></div>
+      <div class="sub" id="airnote" style="margin-top:8px">天氣與空品由 Open-Meteo 提供；AQI 為模型資料。</div>
+    </article>
+    <article class="card">
+      <div class="cardhead"><span>▦ 月曆與行程</span><button id="addEvent" style="padding:5px 10px">＋ 新增</button></div>
+      <div class="calhead"><button id="prevMonth">‹</button><div class="monthtitle" id="monthtitle"></div><button id="nextMonth">›</button></div>
+      <div class="cal" id="calendar"></div>
+      <div style="font-weight:650;font-size:13px;margin:10px 0 4px">近期行程</div><div id="events"><div class="eventline">尚未新增行程</div></div>
+      <div class="sub" style="margin-top:8px">此網頁版行程先儲存在本機瀏覽器，不會自動同步 Apple 行事曆。</div>
+    </article>
+  </div>
+</section>
+<footer class="ticker"><strong>日和快訊</strong><div class="tickertext" id="ticker">歡迎使用日和 mini 智慧資訊看板｜天氣自動更新｜市場及新聞資料來源需完成設定</div></footer>
+<div class="foot">日和 mini · 台灣時間 · <span id="updated">畫面啟動中</span></div>
+</main>
+<div class="modalback" id="modalback"><div class="modal"><h3>新增行程</h3><label>行程名稱</label><input id="eventTitle" placeholder="例如：會議、回診、提醒"><label>日期</label><input id="eventDate" type="date"><label>時間</label><input id="eventTime" type="time"><div class="buttons"><button id="cancel">取消</button><button class="primary" id="save">儲存行程</button></div></div></div>
+<script>
+const $=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,'0');
+function updateClock(){
+ const d=new Date();
+ $('clock').textContent=`${pad(d.getHours())}:${pad(d.getMinutes())}`;
+ $('seconds').textContent=pad(d.getSeconds());
+ $('date').textContent=new Intl.DateTimeFormat('zh-TW',{year:'numeric',month:'long',day:'numeric',weekday:'long',timeZone:'Asia/Taipei'}).format(d);
+ try{$('lunar').textContent='農曆 '+new Intl.DateTimeFormat('zh-TW-u-ca-chinese',{dateStyle:'long',timeZone:'Asia/Taipei'}).format(d)}catch(e){$('lunar').textContent='農曆日期需由相容瀏覽器提供'}
+}
+updateClock();setInterval(updateClock,1000);
+const wx={0:['☀️','晴朗'],1:['🌤️','大致晴朗'],2:['⛅','局部多雲'],3:['☁️','多雲'],45:['🌫️','霧'],48:['🌫️','霧'],51:['🌦️','毛毛雨'],53:['🌦️','毛毛雨'],55:['🌧️','較強毛毛雨'],61:['🌧️','小雨'],63:['🌧️','中雨'],65:['🌧️','大雨'],80:['🌦️','陣雨'],81:['🌧️','陣雨'],82:['⛈️','強陣雨'],95:['⛈️','雷雨']};
+async function loadWeather(lat,lon){
+ $('weatherstamp').textContent='更新中…';
+ try{
+  const base=`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,precipitation,weather_code&timezone=Asia%2FTaipei`;
+  const air=`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${lat}&longitude=${lon}&current=us_aqi,pm2_5&timezone=Asia%2FTaipei`;
+  const [w,a]=await Promise.all([fetch(base).then(r=>r.json()),fetch(air).then(r=>r.json())]);
+  const c=w.current||{},ac=a.current||{},desc=wx[c.weather_code]||['🌥️','天氣資訊'];
+  $('weathericon').textContent=desc[0];$('weatherdesc').textContent=desc[1];
+  $('temp').textContent=Math.round(c.temperature_2m)+'°';
+  $('humidity').textContent=Math.round(c.relative_humidity_2m)+'%';
+  $('rain').textContent=(c.precipitation??'--')+' mm';
+  $('aqi').textContent=ac.us_aqi??'--';$('pm25').textContent=ac.pm2_5!=null?Math.round(ac.pm2_5)+' μg/m³':'--';
+  $('weatherstamp').textContent='更新 '+new Date().toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'});
+  $('airnote').textContent='Open-Meteo 天氣與空品模型資料；AQI 採 US AQI 指標，非環境部官方測站值。';
+ }catch(e){$('weatherstamp').textContent='連線失敗';$('weatherdesc').textContent='暫時無法取得資料'}
+}
+function loadSelectedCity(){const [lat,lon]=$('city').value.split(',');loadWeather(lat,lon)}
+$('city').addEventListener('change',loadSelectedCity);$('refresh').onclick=()=>{loadSelectedCity();$('updated').textContent='已手動重新整理'};
+$('locate').onclick=()=>{if(!navigator.geolocation){alert('此瀏覽器不支援定位');return}navigator.geolocation.getCurrentPosition(p=>{loadWeather(p.coords.latitude,p.coords.longitude);$('city').options[0].text='目前位置'},()=>alert('無法取得定位，請檢查 Safari 定位權限'))};
+loadSelectedCity();setInterval(loadSelectedCity,15*60*1000);
+let shown=new Date();let events=JSON.parse(localStorage.getItem('hiyori-events')||'[]');
+function dateKey(d){return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`}
+function drawCalendar(){
+ const y=shown.getFullYear(),m=shown.getMonth(),first=new Date(y,m,1),days=new Date(y,m+1,0).getDate();
+ $('monthtitle').textContent=`${y} 年 ${m+1} 月`;
+ const names=['日','一','二','三','四','五','六'];let s=names.map(x=>`<div class="weekday">${x}</div>`).join('');
+ for(let i=0;i<first.getDay();i++)s+='<div></div>';
+ for(let d=1;d<=days;d++){const dt=new Date(y,m,d),key=dateKey(dt),today=key===dateKey(new Date()),has=events.some(e=>e.date===key);s+=`<div class="${today?'today ':''}${has?'has-event':''}">${d}</div>`}
+ $('calendar').innerHTML=s;
+ const upcoming=events.slice().sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)).filter(e=>e.date>=dateKey(new Date())).slice(0,4);
+ $('events').innerHTML=upcoming.length?upcoming.map(e=>`<div class="eventline"><b>${e.date.slice(5)} ${e.time||''}</b><span>${escapeHTML(e.title)}</span></div>`).join(''):'<div class="eventline">尚未新增行程</div>';
+}
+function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+$('prevMonth').onclick=()=>{shown.setMonth(shown.getMonth()-1);drawCalendar()};$('nextMonth').onclick=()=>{shown.setMonth(shown.getMonth()+1);drawCalendar()};
+$('addEvent').onclick=()=>{$('eventDate').value=dateKey(new Date());$('eventTime').value='09:00';$('eventTitle').value='';$('modalback').style.display='flex'};
+$('cancel').onclick=()=>{$('modalback').style.display='none'};
+$('save').onclick=()=>{let title=$('eventTitle').value.trim(),date=$('eventDate').value;if(!title||!date){alert('請輸入行程名稱及日期');return}events.push({title,date,time:$('eventTime').value});localStorage.setItem('hiyori-events',JSON.stringify(events));$('modalback').style.display='none';drawCalendar()};
+drawCalendar();
+$('night').onclick=()=>{document.body.classList.toggle('night');const active=document.body.classList.contains('night');document.querySelector('.wall').style.filter=active?'brightness(.48) saturate(.75)':'none';document.querySelectorAll('.card').forEach(c=>c.style.background=active?'rgba(28,39,44,.83)':'var(--glass)');document.querySelectorAll('.card').forEach(c=>c.style.color=active?'#edf0ee':'var(--ink)')};
+$('settings').onclick=()=>alert('目前設定：城市可由天氣卡片選擇；行程可按「＋新增」。股市與新聞需設定合法資料供應商後才會顯示。');
+$('updated').textContent='畫面已啟動';
+</script>
+</body></html>
